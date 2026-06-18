@@ -3,15 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MeTube - Video Stream</title>
+    <title>{{ video.title }} - MeTube</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
         body { background-color: #0f0f0f; color: white; }
         .navbar { background-color: #212121; }
-        .card { background-color: #1f1f1f; border: none; border-radius: 12px; transition: 0.2s; }
-        .card:hover { transform: scale(1.02); }
-        .video-title { color: white; font-weight: bold; text-decoration: none; font-size: 1.1rem; }
-        .channel-name, .video-meta { color: #aaaaaa; font-size: 0.9rem; }
+        .video-container video { width: 100%; max-height: 500px; background-color: black; border-radius: 12px; }
+        .channel-section { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #333; padding-bottom: 15px; }
+        .comment-box { background-color: #212121; border: none; color: white; border-radius: 8px; }
+        .comment-box:focus { background-color: #2a2a2a; color: white; box-shadow: none; border: 1px solid #555; }
+        .comment-list { max-height: 400px; overflow-y: auto; }
+        .comment-item { background-color: #1f1f1f; border-radius: 8px; padding: 12px; margin-bottom: 10px; }
     </style>
 </head>
 <body>
@@ -22,24 +24,60 @@
 
     <div class="container mt-4">
         <div class="row">
-            {% for video in videos %}
-            <div class="col-12 col-sm-6 col-md-4 col-lg-3 mb-4">
-                <div class="card h-100 shadow">
-                    <a href="{% url 'video_detail' video.id %}">
-                        <img src="{{ video.thumbnail.url }}" class="card-img-top" alt="thumbnail" style="height: 180px; object-fit: cover; border-top-left-radius: 12px; border-top-right-radius: 12px;">
-                    </a>
-                    <div class="card-body">
-                        <a href="{% url 'video_detail' video.id %}" class="video-title d-block mb-1 text-truncate">{{ video.title }}</a>
-                        <p class="channel-name mb-0">{{ video.uploaded_by.channel_name }}</p>
-                        <p class="video-meta">{{ video.views }} views • {{ video.uploaded_at|timesince }} ago</p>
+            
+            <div class="col-12 col-lg-8">
+                <div class="video-container mb-3">
+                    <video controls autoplay poster="{{ video.thumbnail.url }}">
+                        <source src="{{ video.video_file.url }}" type="video/mp4">
+                        Your browser does not support the video tag.
+                    </video>
+                </div>
+
+                <h3 class="fw-bold mb-2">{{ video.title }}</h3>
+                
+                <p class="text-muted mb-3">{{ video.views }} views • {{ video.uploaded_at|timesince }} ago</p>
+
+                <div class="channel-section mb-4">
+                    <div>
+                        <h5 class="fw-bold mb-0 text-danger">{{ video.uploaded_by.channel_name }}</h5>
+                        <small class="text-muted">{{ video.uploaded_by.subscribers }} subscribers</small>
                     </div>
+                    <button class="btn btn-light rounded-pill fw-bold px-4">Subscribe</button>
+                </div>
+
+                <div class="p-3 bg-dark rounded-3 mb-4">
+                    <h6 class="fw-bold text-secondary">Description</h6>
+                    <p class="mb-0">{{ video.description|default:"No description provided." }}</p>
                 </div>
             </div>
-            {% empty %}
-            <div class="col-12 text-center mt-5">
-                <p class="text-muted fs-4">No videos found. Go to Admin panel and upload some videos!</p>
+
+            <div class="col-12 col-lg-4">
+                <h4 class="fw-bold mb-3">Comments ({{ comments.count }})</h4>
+                
+                <form method="POST" class="mb-4">
+                    {% csrf_token %}
+                    <div class="mb-2">
+                        <textarea class="form-control comment-box" rows="2" placeholder="Add a comment..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-danger btn-sm rounded-pill px-3 float-end">Comment</button>
+                    <div class="clearfix"></div>
+                </form>
+
+                <div class="comment-list">
+                    {% for comment in comments %}
+                    <div class="comment-item">
+                        <div class="d-flex justify-content-between">
+                            <strong class="text-warning">@{{ comment.user.username }}</strong>
+                            <small class="text-muted">{{ comment.created_at|timesince }} ago</small>
+                        </div>
+                        <p class="mb-0 mt-1" style="font-size: 0.95rem;">{{ comment.text }}</p>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted text-center py-4">No comments yet. Be the first to comment!</p>
+                    {% endfor %}
+                </div>
             </div>
-            {% endfor %}
+
         </div>
     </div>
 

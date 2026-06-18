@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MeTube - Video Stream</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #0f0f0f; color: white; }
+        .navbar { background-color: #212121; }
+        .card { background-color: #1f1f1f; border: none; border-radius: 12px; transition: 0.2s; }
+        .card:hover { transform: scale(1.02); }
+        .video-title { color: white; font-weight: bold; text-decoration: none; font-size: 1.1rem; }
+        .channel-name, .video-meta { color: #aaaaaa; font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top px-3">
+        <a class="navbar-brand text-danger fw-bold fs-3" href="{% url 'home_feed' %}">MeTube</a>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="row">
+            {% for video in videos %}
+            <div class="col-12 col-sm-6 col-md-4 col-lg-3 mb-4">
+                <div class="card h-100 shadow">
+                    <a href="{% url 'video_detail' video.id %}">
+                        <img src="{{ video.thumbnail.url }}" class="card-img-top" alt="thumbnail" style="height: 180px; object-fit: cover; border-top-left-radius: 12px; border-top-right-radius: 12px;">
+                    </a>
+                    <div class="card-body">
+                        <a href="{% url 'video_detail' video.id %}" class="video-title d-block mb-1 text-truncate">{{ video.title }}</a>
+                        <p class="channel-name mb-0">{{ video.uploaded_by.channel_name }}</p>
+                        <p class="video-meta">{{ video.views }} views • {{ video.uploaded_at|timesince }} ago</p>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center mt-5">
+                <p class="text-muted fs-4">No videos found. Go to Admin panel and upload some videos!</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+</body>
+</html>
